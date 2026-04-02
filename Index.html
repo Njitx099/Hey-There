@@ -1,0 +1,35 @@
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+    const socket = io();
+    const messagesDiv = document.getElementById('messages');
+    const input = document.getElementById('msgInput');
+
+    // Receive system updates (Matching, Waiting)
+    socket.on('system-message', (msg) => {
+        appendMessage(msg, 'received', true);
+    });
+
+    // Receive chat messages from partner
+    socket.on('chat-message', (msg) => {
+        appendMessage(msg, 'received');
+    });
+
+    function sendMessage() {
+        const text = input.value;
+        if (text) {
+            socket.emit('chat-message', text); // Send to server
+            appendMessage(text, 'sent');      // Show on our screen
+            input.value = '';
+        }
+    }
+
+    function appendMessage(text, type, isSystem = false) {
+        const div = document.createElement('div');
+        div.className = `message ${type}`;
+        if(isSystem) div.style.fontStyle = 'italic';
+        div.innerText = text;
+        messagesDiv.appendChild(div);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+</script>
